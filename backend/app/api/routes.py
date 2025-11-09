@@ -73,8 +73,7 @@ async def process_video_generation(job_id: str, request: VideoRequest):
         heygen = HeyGenService()
         heygen_job_id = await heygen.create_video(
             audio_url=audio_url,
-            character=request.character,
-            script_text=script
+            character=request.character
         )
         jobs[job_id]["heygen_job_id"] = heygen_job_id
         jobs[job_id]["progress"] = 70

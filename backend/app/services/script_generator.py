@@ -20,8 +20,7 @@ class ScriptGenerator:
         """
         if request.character == Character.SANTA:
             return ScriptGenerator._generate_santa_script(request)
-        else:
-            return ScriptGenerator._generate_wisemen_script(request)
+        return ScriptGenerator._generate_wisemen_script(request)
 
     @staticmethod
     def _generate_santa_script(request: VideoRequest) -> str:
@@ -31,33 +30,33 @@ class ScriptGenerator:
         script_parts = [
             f"{greeting} {request.name}!",
             "",
-            f"Ho ho ho! Es Santa Claus, llamándote desde el Polo Norte.",
-            f"He estado revisando mi lista, y quiero decirte que estoy muy orgulloso de ti.",
+            "Ho ho ho! Es Santa Claus, llamándote desde el Polo Norte.",
+            "He estado revisando mi lista, y quiero decirte que estoy muy orgulloso de ti.",
             "",
             f"Sé que este año {request.achievement}. ¡Eso es maravilloso, {request.name}!",
-            f"Cuando haces cosas así, tu nombre brilla con una luz especial en mi lista de niños buenos.",
+            "Cuando haces cosas así, tu nombre brilla con una luz especial en mi lista de niños buenos.",
             "",
         ]
 
         if request.wish:
             script_parts.extend([
                 f"También me han contado que {request.wish}.",
-                f"Voy a hablar con mis elfos para ver qué podemos preparar para ti.",
+                "Voy a hablar con mis elfos para ver qué podemos preparar para ti.",
                 "",
             ])
 
         if request.message:
             script_parts.extend([
                 f"Tus papás me enviaron un mensaje especial. Dijeron que {request.message}.",
-                f"Qué afortunado eres de tener una familia que te quiere tanto.",
+                "Qué afortunado eres de tener una familia que te quiere tanto.",
                 "",
             ])
 
         script_parts.extend([
             f"Sigue siendo ese niño maravilloso que eres, {request.name}.",
-            f"¡La Navidad está cada vez más cerca!",
+            "¡La Navidad está cada vez más cerca!",
             "",
-            f"Ho ho ho! ¡Feliz Navidad!",
+            "Ho ho ho! ¡Feliz Navidad!",
         ])
 
         return "\n".join(script_parts)
@@ -70,9 +69,9 @@ class ScriptGenerator:
         script_parts = [
             f"{greeting} {request.name}.",
             "",
-            f"Soy Melchor, uno de los Reyes Magos de Oriente.",
-            f"Junto con Gaspar y Baltasar, hemos estado siguiendo la estrella",
-            f"y preparando los regalos para todos los niños buenos.",
+            "Soy Melchor, uno de los Reyes Magos de Oriente.",
+            "Junto con Gaspar y Baltasar, hemos estado siguiendo la estrella",
+            "y preparando los regalos para todos los niños buenos.",
             "",
             f"Hemos sabido que este año {request.achievement}.",
             f"Estamos muy impresionados, {request.name}. Eso demuestra que eres un niño muy especial.",
@@ -82,22 +81,22 @@ class ScriptGenerator:
         if request.wish:
             script_parts.extend([
                 f"También nos han contado que {request.wish}.",
-                f"Mis compañeros y yo tomaremos nota de esto mientras preparamos nuestro viaje.",
+                "Mis compañeros y yo tomaremos nota de esto mientras preparamos nuestro viaje.",
                 "",
             ])
 
         if request.message:
             script_parts.extend([
                 f"Tus padres nos enviaron un mensaje. Nos dijeron que {request.message}.",
-                f"Es hermoso ver cuánto te quieren y aprecian.",
+                "Es hermoso ver cuánto te quieren y aprecian.",
                 "",
             ])
 
         script_parts.extend([
             f"Sigue siendo ese niño maravilloso, {request.name}.",
-            f"La noche del 5 de enero, estaremos en camino.",
+            "La noche del 5 de enero, estaremos en camino.",
             "",
-            f"¡Felices Reyes!",
+            "¡Felices Reyes!",
         ])
 
         return "\n".join(script_parts)

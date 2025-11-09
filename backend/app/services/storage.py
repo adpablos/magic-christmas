@@ -1,8 +1,10 @@
 """Storage service for video files (AWS S3)."""
 
+from typing import Optional
+
 import boto3
 from botocore.exceptions import ClientError
-from typing import Optional
+
 from app.core.config import settings
 
 

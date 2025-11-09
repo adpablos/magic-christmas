@@ -1,7 +1,9 @@
 """ElevenLabs API service for text-to-speech."""
 
-import httpx
 from typing import Optional
+
+import httpx
+
 from app.core.config import settings
 from app.models.video import Character
 
@@ -74,8 +76,7 @@ class ElevenLabsService:
         """Get the appropriate voice ID for the character."""
         if character == Character.SANTA:
             return self.voice_id_santa or "default_santa_voice"
-        else:
-            return self.voice_id_wiseman or "default_wiseman_voice"
+        return self.voice_id_wiseman or "default_wiseman_voice"
 
     async def get_voices(self) -> dict:
         """

@@ -1,10 +1,12 @@
 """HeyGen API service for avatar video generation."""
 
-import httpx
 import asyncio
 from typing import Optional, Dict, Any
+
+import httpx
+
 from app.core.config import settings
-from app.models.video import Character, VideoStatus
+from app.models.video import Character
 
 
 class HeyGenService:
@@ -21,8 +23,7 @@ class HeyGenService:
     async def create_video(
         self,
         audio_url: str,
-        character: Character,
-        script_text: str
+        character: Character
     ) -> str:
         """
         Create a video using HeyGen API.
@@ -30,7 +31,6 @@ class HeyGenService:
         Args:
             audio_url: URL to the audio file
             character: Character type (santa or wisemen)
-            script_text: The script text for subtitles
 
         Returns:
             Video job ID from HeyGen
@@ -126,7 +126,7 @@ class HeyGenService:
 
             if status == "completed":
                 return status_data.get("data", {}).get("video_url", "")
-            elif status == "failed":
+            if status == "failed":
                 return None
 
             await asyncio.sleep(poll_interval)
@@ -138,8 +138,7 @@ class HeyGenService:
         """Get the appropriate avatar ID for the character."""
         if character == Character.SANTA:
             return self.avatar_id_santa or "default_santa_avatar"
-        else:
-            return self.avatar_id_wiseman or "default_wiseman_avatar"
+        return self.avatar_id_wiseman or "default_wiseman_avatar"
 
     async def list_avatars(self) -> dict:
         """
