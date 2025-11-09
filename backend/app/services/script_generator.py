@@ -1,6 +1,6 @@
 """Script generation for personalized video messages."""
 
-from typing import Dict
+
 from app.models.video import Character, Tone, VideoRequest
 
 
@@ -104,7 +104,7 @@ class ScriptGenerator:
     @staticmethod
     def _get_greeting(tone: Tone) -> str:
         """Get appropriate greeting based on tone."""
-        greetings: Dict[Tone, str] = {
+        greetings: dict[Tone, str] = {
             Tone.WARM: "Hola",
             Tone.CHEERFUL: "¡Hola",
             Tone.GENTLE: "Querido",

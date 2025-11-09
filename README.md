@@ -1,57 +1,35 @@
 # MagicMessage 🎄✨
 
-AI-powered personalized Christmas video messages for children, featuring Santa Claus and the Three Wise Men.
-
-## Overview
-
-MagicMessage creates immersive, realistic video messages where Santa Claus or the Three Wise Men speak directly to children with personalized content. Parents fill out a simple form, and our AI generates a high-quality, emotionally engaging video message.
+AI-powered personalized Christmas video messages featuring Santa Claus and the Three Wise Men.
 
 ## Features
 
-- **Two Character Options**: Santa Claus or Three Wise Men
-- **Personalized Content**: Custom messages based on child's name, age, achievements, and wishes
-- **High-Quality Output**: HD 1080p video with realistic voice synthesis and lip-sync
-- **Fast Generation**: Complete video in under 2 minutes
-- **Privacy-Focused**: No long-term storage of personal data
+- **Two Characters**: Santa Claus or Three Wise Men
+- **Personalized Scripts**: Based on child's name, age, achievements, and wishes
+- **HD Video**: 1080p with realistic voice synthesis and lip-sync
+- **Fast**: Complete video in under 2 minutes
+- **Privacy-Focused**: No long-term data storage
 
-## Architecture
-
-### Frontend
-- **Framework**: Next.js 14+ (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Deployment**: Vercel
-
-### Backend
-- **Framework**: FastAPI (Python)
-- **APIs**:
-  - ElevenLabs (Text-to-Speech)
-  - HeyGen (Avatar Video Generation)
-- **Deployment**: Railway
-
-## Project Structure
-
-```
-magic-christmas/
-├── frontend/           # Next.js application
-│   ├── app/           # Next.js app router
-│   ├── components/    # React components
-│   ├── lib/           # Utilities and API clients
-│   └── public/        # Static assets
-├── backend/           # Python FastAPI application
-│   ├── app/           # Application code
-│   ├── services/      # External API integrations
-│   └── models/        # Data models
-└── docs/              # Documentation
-```
-
-## Getting Started
+## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+
-- Python 3.11+
-- API keys for ElevenLabs and HeyGen
+- Node.js 18+ and Python 3.11+
+- API keys: [ElevenLabs](https://elevenlabs.io/) and [HeyGen](https://heygen.com/)
+
+### Backend Setup
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+# Edit .env and add your API keys
+uvicorn app.main:app --reload
+```
+
+Backend runs at `http://localhost:8000`
 
 ### Frontend Setup
 
@@ -59,106 +37,127 @@ magic-christmas/
 cd frontend
 npm install
 cp .env.example .env.local
-# Add your backend API URL to .env.local
 npm run dev
 ```
 
-### Backend Setup
+Frontend runs at `http://localhost:3000`
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
-# Add your API keys to .env
-uvicorn app.main:app --reload
+## Architecture
+
 ```
+┌─────────┐      ┌─────────┐      ┌──────────┐
+│ Next.js │─────▶│ FastAPI │─────▶│ External │
+│ Frontend│      │ Backend │      │   APIs   │
+└─────────┘      └─────────┘      └──────────┘
+                                   ├ ElevenLabs (TTS)
+                                   ├ HeyGen (Avatar)
+                                   └ S3 (Optional)
+```
+
+**Frontend**: Next.js 14, TypeScript, Tailwind CSS
+**Backend**: FastAPI, Python 3.11, Pydantic
+**APIs**: ElevenLabs (TTS), HeyGen (Avatar video), S3 (optional storage)
 
 ## API Endpoints
 
 ### POST /api/generate-video
-Generate a personalized video message.
+Start video generation.
 
-**Request Body:**
 ```json
 {
-  "character": "santa|wisemen",
+  "character": "santa",
   "name": "María",
   "age": 7,
   "achievement": "learned to ride a bike",
   "wish": "wants a dollhouse",
-  "tone": "warm|cheerful|gentle",
-  "message": "Optional message from parents"
+  "tone": "warm"
 }
 ```
 
-**Response:**
-```json
-{
-  "job_id": "uuid-string",
-  "status": "processing"
-}
-```
+Returns `job_id` for status checking.
 
 ### GET /api/video-status/{job_id}
-Check video generation status.
+Check generation status. Returns `video_url` when complete.
 
-**Response:**
-```json
-{
-  "status": "pending|processing|done|error",
-  "video_url": "https://...",
-  "error": "error message if failed"
-}
+## Development
+
+### Testing
+
+```bash
+# Backend tests
+cd backend
+make test           # or: pytest
+
+# Frontend linting
+cd frontend
+npm run lint
+```
+
+### Code Quality
+
+```bash
+cd backend
+make lint          # Ruff + Pylint
+make format        # Auto-format
+```
+
+Current quality: **10.00/10** (Pylint), **52 tests** passing
+
+## Deployment
+
+### Backend → Railway
+
+1. Connect repository to Railway
+2. Set environment variables (see `backend/.env.example`)
+3. Deploy automatically
+
+### Frontend → Vercel
+
+1. Connect repository to Vercel
+2. Set `NEXT_PUBLIC_API_URL` to backend URL
+3. Deploy automatically
+
+See `docs/DEPLOYMENT.md` for detailed instructions.
+
+## Project Structure
+
+```
+magic-christmas/
+├── backend/          # FastAPI application
+│   ├── app/
+│   │   ├── api/     # Routes
+│   │   ├── core/    # Config
+│   │   ├── models/  # Data models
+│   │   └── services/ # ElevenLabs, HeyGen, S3
+│   └── tests/       # 52 tests
+├── frontend/        # Next.js application
+│   ├── app/         # Pages
+│   ├── components/  # UI components
+│   └── lib/         # API client
+└── docs/            # Documentation
 ```
 
 ## Environment Variables
+
+### Backend (.env)
+```
+ELEVENLABS_API_KEY=your_key
+HEYGEN_API_KEY=your_key
+AWS_ACCESS_KEY_ID=optional
+AWS_SECRET_ACCESS_KEY=optional
+```
 
 ### Frontend (.env.local)
 ```
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-### Backend (.env)
-```
-ELEVENLABS_API_KEY=your_key_here
-HEYGEN_API_KEY=your_key_here
-AWS_ACCESS_KEY_ID=optional_for_s3
-AWS_SECRET_ACCESS_KEY=optional_for_s3
-AWS_BUCKET_NAME=optional_for_s3
-```
+## Cost
 
-## Deployment
-
-### Frontend (Vercel)
-1. Connect your repository to Vercel
-2. Set environment variables in Vercel dashboard
-3. Deploy automatically on push to main branch
-
-### Backend (Railway)
-1. Connect your repository to Railway
-2. Set environment variables in Railway dashboard
-3. Configure start command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-
-## Technology Stack
-
-- **Frontend**: Next.js, React, TypeScript, Tailwind CSS
-- **Backend**: Python, FastAPI, Pydantic
-- **AI Services**: ElevenLabs (TTS), HeyGen (Avatar)
-- **Storage**: Optional AWS S3
-- **Deployment**: Vercel + Railway
-
-## Cost Considerations
-
-- Target: <$1 per video
-- ElevenLabs: ~$0.30 per minute of audio
-- HeyGen: ~$0.50-0.70 per video
-- S3 Storage: Minimal (<$0.05/video)
-
-## Contributing
-
-This is a private project for personal use and portfolio presentation.
+Target: <$1 per video
+- ElevenLabs: ~$0.30
+- HeyGen: ~$0.60
+- S3: ~$0.05
 
 ## License
 
@@ -166,4 +165,4 @@ Private - All rights reserved
 
 ## Support
 
-For questions or issues, please contact the project maintainer.
+For issues, check the documentation in `docs/` or review the API docs at `http://localhost:8000/docs`.

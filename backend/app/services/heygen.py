@@ -1,7 +1,7 @@
 """HeyGen API service for avatar video generation."""
 
 import asyncio
-from typing import Optional, Dict, Any
+from typing import Any
 
 import httpx
 
@@ -77,7 +77,7 @@ class HeyGenService:
             result = response.json()
             return result.get("data", {}).get("video_id", "")
 
-    async def get_video_status(self, video_id: str) -> Dict[str, Any]:
+    async def get_video_status(self, video_id: str) -> dict[str, Any]:
         """
         Check the status of a video generation job.
 
@@ -106,7 +106,7 @@ class HeyGenService:
         video_id: str,
         max_wait_seconds: int = 120,
         poll_interval: int = 5
-    ) -> Optional[str]:
+    ) -> str | None:
         """
         Wait for video to be ready and return the URL.
 

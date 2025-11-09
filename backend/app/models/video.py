@@ -1,7 +1,7 @@
 """Video generation data models."""
 
 from enum import Enum
-from typing import Optional
+
 from pydantic import BaseModel, Field, field_validator
 
 
@@ -35,7 +35,7 @@ class VideoRequest(BaseModel):
     achievement: str = Field(..., min_length=1, max_length=200, description="Child's recent achievement")
     wish: str = Field(..., min_length=1, max_length=200, description="Child's Christmas wish")
     tone: Tone = Field(default=Tone.WARM, description="Message tone")
-    message: Optional[str] = Field(default=None, max_length=500, description="Optional message from parents")
+    message: str | None = Field(default=None, max_length=500, description="Optional message from parents")
 
     @field_validator('name')
     @classmethod
@@ -76,9 +76,9 @@ class VideoStatusResponse(BaseModel):
 
     job_id: str = Field(..., description="Job identifier")
     status: VideoStatus = Field(..., description="Current status")
-    video_url: Optional[str] = Field(default=None, description="URL to the generated video (when done)")
-    error: Optional[str] = Field(default=None, description="Error message if failed")
-    progress: Optional[int] = Field(default=None, ge=0, le=100, description="Progress percentage")
+    video_url: str | None = Field(default=None, description="URL to the generated video (when done)")
+    error: str | None = Field(default=None, description="Error message if failed")
+    progress: int | None = Field(default=None, ge=0, le=100, description="Progress percentage")
 
     class Config:
         json_schema_extra = {

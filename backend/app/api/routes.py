@@ -1,26 +1,17 @@
 """API route handlers for video generation."""
 
-import uuid
 import asyncio
-from typing import Dict
-from fastapi import APIRouter, HTTPException, BackgroundTasks
-from app.models.video import (
-    VideoRequest,
-    VideoResponse,
-    VideoStatus,
-    VideoStatusResponse
-)
-from app.services import (
-    ScriptGenerator,
-    ElevenLabsService,
-    HeyGenService,
-    StorageService
-)
+import uuid
+
+from fastapi import APIRouter, BackgroundTasks, HTTPException
+
+from app.models.video import VideoRequest, VideoResponse, VideoStatus, VideoStatusResponse
+from app.services import ElevenLabsService, HeyGenService, ScriptGenerator, StorageService
 
 router = APIRouter()
 
 # In-memory job storage (in production, use Redis or a database)
-jobs: Dict[str, Dict] = {}
+jobs: dict[str, dict] = {}
 
 
 async def process_video_generation(job_id: str, request: VideoRequest):
@@ -50,21 +41,10 @@ async def process_video_generation(job_id: str, request: VideoRequest):
         )
         jobs[job_id]["progress"] = 50
 
-        # Step 3: Upload audio to temporary storage (or use a temp URL)
-        storage = StorageService()
-        audio_filename = f"audio/{job_id}.mp3"
-
-        # Upload audio to S3 or save locally
-        audio_url = await storage.upload_bytes(
-            file_bytes=audio_bytes,
-            object_name=audio_filename,
-            content_type="audio/mpeg"
-        )
-
-        # If S3 is not configured, we'd need a different approach
-        # For now, we'll simulate with a placeholder
+        # Step 3: Upload audio to S3 (or use temp URL if S3 not configured)
+        audio_url = await StorageService().upload_audio(audio_bytes, f"audio/{job_id}.mp3")
         if not audio_url:
-            audio_url = f"https://temp-storage.example.com/{audio_filename}"
+            audio_url = f"https://temp-storage.example.com/audio/{job_id}.mp3"
 
         jobs[job_id]["audio_url"] = audio_url
         jobs[job_id]["progress"] = 60

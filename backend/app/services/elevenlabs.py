@@ -1,6 +1,5 @@
 """ElevenLabs API service for text-to-speech."""
 
-from typing import Optional
 
 import httpx
 
@@ -23,7 +22,7 @@ class ElevenLabsService:
         self,
         text: str,
         character: Character,
-        output_path: Optional[str] = None
+        output_path: str | None = None
     ) -> bytes:
         """
         Generate audio from text using ElevenLabs API.
