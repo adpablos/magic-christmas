@@ -21,6 +21,11 @@ export const videoApi = {
     return response.data;
   },
 
+  async getVideo(jobId: string): Promise<import('@/types').VideoJob> {
+    const response = await api.get<import('@/types').VideoJob>(`/video/${jobId}`);
+    return response.data;
+  },
+
   async pollVideoStatus(
     jobId: string,
     onUpdate?: (status: VideoStatusResponse) => void,

@@ -10,14 +10,21 @@ const config: Config = {
     extend: {
       colors: {
         christmas: {
-          red: '#C41E3A',
+          red: '#D42426',
           green: '#165B33',
-          gold: '#FFD700',
-          white: '#FFFAFA',
+          gold: '#F8B229',
+          cream: '#FDFBF7',
+          sand: '#F4F1EA',
+          holly: '#144629',
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Playfair Display', 'Georgia', 'serif'],
+      },
+      backgroundImage: {
+        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+        'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
     },
   },
