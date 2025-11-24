@@ -1,10 +1,14 @@
 """ElevenLabs API service for text-to-speech."""
 
 
+import logging
+
 import httpx
 
 from app.core.config import settings
 from app.models.video import Character
+
+logger = logging.getLogger(__name__)
 
 
 class ElevenLabsService:
@@ -16,7 +20,6 @@ class ElevenLabsService:
         """Initialize the ElevenLabs service."""
         self.api_key = settings.elevenlabs_api_key
         self.voice_id_santa = settings.elevenlabs_voice_id_santa
-        self.voice_id_wiseman = settings.elevenlabs_voice_id_wiseman
 
     async def generate_audio(
         self,
@@ -29,7 +32,7 @@ class ElevenLabsService:
 
         Args:
             text: The script text to convert to speech
-            character: Character type (santa or wisemen)
+            character: Character type (santa)
             output_path: Optional path to save the audio file
 
         Returns:
@@ -38,6 +41,7 @@ class ElevenLabsService:
         Raises:
             httpx.HTTPError: If the API request fails
         """
+        # pylint: disable=too-many-locals
         voice_id = self._get_voice_id(character)
 
         url = f"{self.BASE_URL}/text-to-speech/{voice_id}"
@@ -61,6 +65,30 @@ class ElevenLabsService:
 
         async with httpx.AsyncClient(timeout=60.0) as client:
             response = await client.post(url, json=data, headers=headers)
+
+            # Log error information if request fails (without sensitive data)
+            if response.status_code != 200:
+                error_body = response.text
+                # Parse error details from response
+                error_detail = "Unknown error"
+                try:
+                    error_json = response.json()
+                    if "detail" in error_json:
+                        detail = error_json["detail"]
+                        if isinstance(detail, dict):
+                            error_detail = detail.get("message", str(detail))
+                        else:
+                            error_detail = str(detail)
+                except Exception:  # pylint: disable=broad-exception-caught
+                    error_detail = error_body[:200]  # Truncate for safety
+
+                logger.error(
+                    "ElevenLabs API error - status_code=%s voice_id=%s error=%s",
+                    response.status_code,
+                    voice_id,
+                    error_detail
+                )
+
             response.raise_for_status()
 
             audio_content = response.content
@@ -73,9 +101,9 @@ class ElevenLabsService:
 
     def _get_voice_id(self, character: Character) -> str:
         """Get the appropriate voice ID for the character."""
-        if character == Character.SANTA:
-            return self.voice_id_santa or "default_santa_voice"
-        return self.voice_id_wiseman or "default_wiseman_voice"
+        if character == Character.SANTA and self.voice_id_santa:
+            return self.voice_id_santa
+        return self.voice_id_santa or "default_santa_voice"
 
     async def get_voices(self) -> dict:
         """

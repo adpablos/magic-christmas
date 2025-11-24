@@ -1,112 +1,145 @@
-"""Script generation for personalized video messages."""
+"""OpenAI service for generating personalized Christmas scripts using GPT-4o mini."""
 
+import logging
 
-from app.models.video import Character, Tone, VideoRequest
+from openai import AsyncOpenAI
+
+from app.core.config import settings
+from app.models.video import Character
+
+logger = logging.getLogger(__name__)
 
 
 class ScriptGenerator:
-    """Generate personalized scripts for video messages."""
+    """Service for generating personalized Christmas scripts using OpenAI."""
+    # pylint: disable=too-few-public-methods
 
-    @staticmethod
-    def generate_script(request: VideoRequest) -> str:
+    def __init__(self):
+        """Initialize the OpenAI service."""
+        self.client = AsyncOpenAI(api_key=settings.openai_api_key)
+        self.model = "gpt-4o-mini"  # Most affordable with good quality
+
+    async def generate_script(
+        self,
+        character: Character,
+        name: str,
+        age: int,
+        achievement: str,
+        wish: str,
+        tone: str = "warm",
+        special_message: str | None = None
+    ) -> str:
         """
-        Generate a personalized script based on the request.
+        Generate a personalized Christmas script using GPT-4o mini.
 
         Args:
-            request: Video request with child details
+            character: Character type (santa)
+            name: Child's name
+            age: Child's age
+            achievement: Recent achievement to celebrate
+            wish: Christmas wish to acknowledge
+            tone: Tone of the message (warm, cheerful, gentle)
+            special_message: Optional special message from parents
 
         Returns:
-            Personalized script text
+            Generated script text (30-45 seconds spoken)
+
+        Raises:
+            Exception: If OpenAI API call fails
         """
-        if request.character == Character.SANTA:
-            return ScriptGenerator._generate_santa_script(request)
-        return ScriptGenerator._generate_wisemen_script(request)
+        # pylint: disable=too-many-arguments,too-many-positional-arguments
+        try:
+            if character == Character.SANTA:
+                prompt = self._create_santa_prompt(name, age, achievement, wish, tone, special_message)
+            else:
+                prompt = self._create_santa_prompt(name, age, achievement, wish, tone, special_message)
 
-    @staticmethod
-    def _generate_santa_script(request: VideoRequest) -> str:
-        """Generate Santa Claus script."""
-        greeting = ScriptGenerator._get_greeting(request.tone)
+            logger.info("Generating %s script for %s using GPT-4o mini", character.value, name)
 
-        script_parts = [
-            f"{greeting} {request.name}!",
+            response = await self.client.chat.completions.create(
+                model=self.model,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": "You are a creative writer specializing in personalized Christmas messages."
+                    },
+                    {
+                        "role": "user",
+                        "content": prompt
+                    }
+                ],
+                temperature=0.8,  # Creative but not too random
+                max_tokens=200,   # ~150 words max for 45 seconds
+                top_p=0.9
+            )
+
+            script = response.choices[0].message.content.strip()
+            logger.info("Generated script (%d chars): %s...", len(script), script[:100])
+
+            return script
+
+        except Exception as e:  # pylint: disable=broad-exception-caught
+            logger.error("Failed to generate script with OpenAI: %s", e)
+            raise
+
+    def _create_santa_prompt(
+        self,
+        name: str,
+        age: int,
+        achievement: str,
+        wish: str,
+        tone: str = "warm",
+        special_message: str | None = None
+    ) -> str:
+        """Create the prompt for Santa Claus scripts."""
+        # pylint: disable=too-many-arguments,too-many-positional-arguments
+
+        # Determine tone description
+        tone_guidance = {
+            "warm": "warm and caring, like a loving grandparent",
+            "cheerful": "extra jolly and enthusiastic, full of Christmas spirit",
+            "gentle": "soft, tender and comforting"
+        }.get(tone, "warm and caring")
+
+        # Build the prompt with all available information
+        prompt_parts = [
+            f"You are Santa Claus creating a personal video message for a {age}-year-old child named {name}.",
             "",
-            "Ho ho ho! Es Santa Claus, llamándote desde el Polo Norte.",
-            "He estado revisando mi lista, y quiero decirte que estoy muy orgulloso de ti.",
-            "",
-            f"Sé que este año {request.achievement}. ¡Eso es maravilloso, {request.name}!",
-            "Cuando haces cosas así, tu nombre brilla con una luz especial en mi lista de niños buenos.",
-            "",
+            "Child's Information:",
+            f"- Name: {name}",
+            f"- Age: {age} years old",
+            f"- Recent achievement: {achievement}",
+            f"- Christmas wish: {wish}",
         ]
 
-        if request.wish:
-            script_parts.extend([
-                f"También me han contado que {request.wish}.",
-                "Voy a hablar con mis elfos para ver qué podemos preparar para ti.",
-                "",
-            ])
+        if special_message:
+            prompt_parts.append(f"- Special message from parents: {special_message}")
 
-        if request.message:
-            script_parts.extend([
-                f"Tus papás me enviaron un mensaje especial. Dijeron que {request.message}.",
-                "Qué afortunado eres de tener una familia que te quiere tanto.",
-                "",
-            ])
-
-        script_parts.extend([
-            f"Sigue siendo ese niño maravilloso que eres, {request.name}.",
-            "¡La Navidad está cada vez más cerca!",
+        prompt_parts.extend([
             "",
-            "Ho ho ho! ¡Feliz Navidad!",
+            f"Tone: {tone_guidance}",
+            "",
+            "Requirements:",
+            "1. Speak naturally as Santa in first person ('I've been watching', 'I'm so proud')",
+            f"2. Mention the child's age naturally (e.g., 'Now that you're {age}', 'For a {age}-year-old')",
+            "3. Celebrate their specific achievement with genuine pride and enthusiasm",
+            "4. Acknowledge their Christmas wish warmly (don't promise, but show you're listening)",
         ])
 
-        return "\n".join(script_parts)
+        if special_message:
+            prompt_parts.append(
+                "5. Naturally incorporate the parents' special message "
+                "(they wanted Santa to tell you this)"
+            )
 
-    @staticmethod
-    def _generate_wisemen_script(request: VideoRequest) -> str:
-        """Generate Three Wise Men script."""
-        greeting = ScriptGenerator._get_greeting(request.tone)
-
-        script_parts = [
-            f"{greeting} {request.name}.",
+        prompt_parts.extend([
+            f"{6 if special_message else 5}. Include 1-2 'ho ho ho' at natural moments",
+            f"{7 if special_message else 6}. Use simple, conversational language perfect for a {age}-year-old",
+            f"{8 if special_message else 7}. Make it feel personal and magical, not generic",
+            f"{9 if special_message else 8}. Keep under 120 words for video length",
+            f"{10 if special_message else 9}. End with a warm Christmas blessing",
             "",
-            "Soy Melchor, uno de los Reyes Magos de Oriente.",
-            "Junto con Gaspar y Baltasar, hemos estado siguiendo la estrella",
-            "y preparando los regalos para todos los niños buenos.",
-            "",
-            f"Hemos sabido que este año {request.achievement}.",
-            f"Estamos muy impresionados, {request.name}. Eso demuestra que eres un niño muy especial.",
-            "",
-        ]
-
-        if request.wish:
-            script_parts.extend([
-                f"También nos han contado que {request.wish}.",
-                "Mis compañeros y yo tomaremos nota de esto mientras preparamos nuestro viaje.",
-                "",
-            ])
-
-        if request.message:
-            script_parts.extend([
-                f"Tus padres nos enviaron un mensaje. Nos dijeron que {request.message}.",
-                "Es hermoso ver cuánto te quieren y aprecian.",
-                "",
-            ])
-
-        script_parts.extend([
-            f"Sigue siendo ese niño maravilloso, {request.name}.",
-            "La noche del 5 de enero, estaremos en camino.",
-            "",
-            "¡Felices Reyes!",
+            "Output ONLY the script text, no stage directions or explanations."
         ])
 
-        return "\n".join(script_parts)
-
-    @staticmethod
-    def _get_greeting(tone: Tone) -> str:
-        """Get appropriate greeting based on tone."""
-        greetings: dict[Tone, str] = {
-            Tone.WARM: "Hola",
-            Tone.CHEERFUL: "¡Hola",
-            Tone.GENTLE: "Querido",
-        }
-        return greetings.get(tone, "Hola")
+        return "\n".join(prompt_parts)
