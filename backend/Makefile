@@ -23,7 +23,7 @@ lint:
 	ruff check app/
 	@echo ""
 	@echo "Running Pylint..."
-	pylint app/ --disable=C0114,C0115,C0116,R0903,W0718 --max-line-length=120
+	pylint app/ --max-line-length=120
 
 format:
 	ruff check app/ --fix
