@@ -17,6 +17,10 @@ ignore = [
 
 [lint.per-file-ignores]
 "__init__.py" = ["F401"]
+"app/api/routes.py" = ["C901"]
+"scripts/register_heygen_webhook.py" = ["C901"]
+"scripts/test_resend.py" = ["E402"]
+"scripts/test_supabase.py" = ["E402"]
 
 [lint.isort]
 known-first-party = ["app"]

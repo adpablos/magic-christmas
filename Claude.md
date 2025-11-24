@@ -4,11 +4,14 @@ This file helps Claude Code quickly understand the MagicMessage project structur
 
 ## Project Overview
 
-**MagicMessage**: AI-powered personalized Christmas video messages
-- **Frontend**: Next.js 14 (TypeScript, Tailwind CSS)
-- **Backend**: FastAPI (Python 3.11)
-- **APIs**: ElevenLabs (TTS), HeyGen (Avatar video)
+**MagicMessage**: AI-powered personalized Christmas video messages from Santa Claus
+- **Frontend**: Next.js 14 (TypeScript, Tailwind CSS) - English UI
+- **Backend**: FastAPI (Python 3.11), webhook-based async processing
+- **Database**: Supabase (PostgreSQL)
+- **Email**: Resend
+- **APIs**: OpenAI (GPT-4o mini), ElevenLabs (TTS), HeyGen (Avatar video)
 - **Quality**: 10.00/10 Pylint, 52 passing tests
+- **Character**: Santa only (English messages, Wise Men removed)
 
 ## Quick Commands
 
@@ -62,11 +65,15 @@ app/
 ├── models/
 │   └── video.py           # Data models
 ├── services/
-│   ├── elevenlabs.py      # TTS integration
-│   ├── heygen.py          # Video generation
-│   ├── script_generator.py # Personalized scripts
-│   └── storage.py         # S3 upload (optional)
-└── main.py                # FastAPI app
+│   ├── script_generator.py  # OpenAI script generation
+│   ├── elevenlabs.py        # TTS integration
+│   ├── heygen.py            # Video generation (with callback_id)
+│   ├── supabase_service.py  # Database operations
+│   ├── email_service.py     # Resend email notifications
+│   └── storage.py           # S3 upload (optional)
+├── templates/
+│   └── emails/              # HTML email templates
+└── main.py                  # FastAPI app
 
 tests/
 ├── conftest.py            # Fixtures
@@ -81,13 +88,13 @@ tests/
 ```
 app/
 ├── layout.tsx             # Root layout
-├── page.tsx               # Main page
+├── page.tsx               # Main form page
+├── video/[id]/page.tsx    # Video viewing page
 └── globals.css            # Global styles
 
 components/
-├── CharacterSelector.tsx  # Santa/Wise Men picker
-├── VideoForm.tsx          # Input form
-└── VideoPlayer.tsx        # Progress + video display
+├── VideoForm.tsx          # Input form (English, Santa hardcoded)
+└── VideoPlayer.tsx        # Progress + video display (English)
 
 lib/
 └── api.ts                 # API client
@@ -98,15 +105,31 @@ types/
 
 ## API Flow
 
-1. **POST /api/generate-video** → Returns `job_id`
-2. **GET /api/video-status/{job_id}** → Poll until `status: "done"`
-3. Download video from `video_url`
+1. **POST /api/generate-video** → Returns `job_id`, sends confirmation email
+2. **Backend processes async** → Script → Audio → Video
+3. **POST /api/webhook/heygen** → HeyGen calls when video ready
+4. **Completion email sent** with video link
+5. **GET /api/video/{job_id}** → User views video page
+6. **GET /api/video-status/{job_id}** → Check status (optional)
 
 ### Video Generation Pipeline
 
 ```
-User Input → Script Generation → ElevenLabs (TTS) →
-S3 Upload (optional) → HeyGen (Avatar) → Video URL
+User submits form with email
+   ↓
+Job created in Supabase (pending)
+   ↓
+Confirmation email sent (Resend)
+   ↓
+Background: Script (OpenAI) → Audio (ElevenLabs) → S3 upload (optional) → HeyGen (with callback_id)
+   ↓
+HeyGen webhook called (5-10 min later)
+   ↓
+Job updated to completed (Supabase)
+   ↓
+Completion email sent with video link
+   ↓
+User clicks link and watches video
 ```
 
 ## Code Quality Standards
@@ -161,8 +184,9 @@ Currently manual testing (checklist in `frontend/TESTING.md`).
 ### Modify Script Templates
 
 Edit `backend/app/services/script_generator.py`:
-- `_generate_santa_script()` for Santa
-- `_generate_wisemen_script()` for Wise Men
+- `generate_script()` generates English Santa messages
+- Uses OpenAI GPT-4o mini for personalization
+- Character hardcoded to Santa
 
 ### Add Frontend Component
 
@@ -189,10 +213,35 @@ npm install <package>
 ### Backend (`.env`)
 
 ```
-ELEVENLABS_API_KEY=required
-HEYGEN_API_KEY=required
-AWS_ACCESS_KEY_ID=optional
-AWS_SECRET_ACCESS_KEY=optional
+# OpenAI
+OPENAI_API_KEY=sk-proj-...
+
+# Supabase
+SUPABASE_URL=https://xxx.supabase.co
+SUPABASE_KEY=eyJ...
+
+# Resend
+RESEND_API_KEY=re_...
+RESEND_FROM_EMAIL=MagicMessage <onboarding@resend.dev>
+
+# HeyGen
+HEYGEN_API_KEY=sk_V2_hgu_...
+HEYGEN_TALKING_PHOTO_ID_SANTA=acc8d...
+HEYGEN_WEBHOOK_SECRET=whsec_...
+
+# ElevenLabs
+ELEVENLABS_API_KEY=6fbd...
+ELEVENLABS_VOICE_ID_SANTA=MDLAMJ...
+
+# AWS S3 (Optional)
+AWS_ACCESS_KEY_ID=AKIAU...
+AWS_SECRET_ACCESS_KEY=HUbU7...
+AWS_BUCKET_NAME=magicmessage-videos
+AWS_REGION=us-east-1
+
+# Application
+ENVIRONMENT=development
+DEBUG=true
 CORS_ORIGINS=http://localhost:3000
 ```
 
@@ -310,10 +359,11 @@ const handleSubmit = async (data) => {
 
 ## Documentation
 
-- **README.md**: Quick start and overview
-- **backend/TESTING.md**: How to run/write tests
-- **frontend/TESTING.md**: Manual testing checklist
-- **docs/**: Detailed deployment and API docs
+- **README.md**: Project overview and quick start
+- **backend/SETUP_GUIDE.md**: Complete Supabase/Resend/webhook setup
+- **backend/QUICK_START.md**: 10-minute setup guide
+- **backend/SMEE_SETUP.md**: Local webhook development with Smee.io
+- **http://localhost:8000/docs**: Auto-generated API documentation
 - **This file**: Quick reference for Claude Code
 
 ## Git Workflow
@@ -342,4 +392,4 @@ Before committing:
 - **Logging over print**: Use `logger.error()` not `print()`
 - **Modern Python**: Use `X | None` instead of `Optional[X]`
 
-Last updated: After code simplification and quality improvements
+Last updated: After Santa-only simplification and English UI update
