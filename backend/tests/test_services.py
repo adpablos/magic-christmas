@@ -1,10 +1,12 @@
 """Tests for external service integrations."""
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+
+from app.models.video import Character
 from app.services.elevenlabs import ElevenLabsService
 from app.services.heygen import HeyGenService
-from app.models.video import Character
 
 
 class TestElevenLabsService:
@@ -33,39 +35,10 @@ class TestElevenLabsService:
 
             assert audio == mock_elevenlabs_response
 
-    @pytest.mark.asyncio
-    async def test_generate_audio_wisemen(self, mock_elevenlabs_response):
-        """Test audio generation for Wise Men character."""
-        service = ElevenLabsService()
-
-        with patch('httpx.AsyncClient') as mock_client:
-            mock_response = MagicMock()
-            mock_response.content = mock_elevenlabs_response
-            mock_response.raise_for_status = MagicMock()
-
-            mock_context = MagicMock()
-            mock_context.__aenter__ = AsyncMock(return_value=mock_context)
-            mock_context.__aexit__ = AsyncMock(return_value=None)
-            mock_context.post = AsyncMock(return_value=mock_response)
-            mock_client.return_value = mock_context
-
-            audio = await service.generate_audio(
-                text="Felices Reyes!",
-                character=Character.WISEMEN
-            )
-
-            assert audio == mock_elevenlabs_response
-
     def test_get_voice_id_santa(self):
         """Test getting voice ID for Santa."""
         service = ElevenLabsService()
         voice_id = service._get_voice_id(Character.SANTA)
-        assert voice_id is not None
-
-    def test_get_voice_id_wisemen(self):
-        """Test getting voice ID for Wise Men."""
-        service = ElevenLabsService()
-        voice_id = service._get_voice_id(Character.WISEMEN)
         assert voice_id is not None
 
 
@@ -177,8 +150,3 @@ class TestHeyGenService:
         avatar_id = service._get_avatar_id(Character.SANTA)
         assert avatar_id is not None
 
-    def test_get_avatar_id_wisemen(self):
-        """Test getting avatar ID for Wise Men."""
-        service = HeyGenService()
-        avatar_id = service._get_avatar_id(Character.WISEMEN)
-        assert avatar_id is not None

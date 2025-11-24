@@ -2,6 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 
@@ -17,24 +18,12 @@ def sample_video_request():
     return {
         "character": "santa",
         "name": "María",
+        "email": "parent@example.com",
         "age": 7,
         "achievement": "learned to ride a bike",
         "wish": "wants a dollhouse",
         "tone": "warm",
         "message": "She has been very helpful this year"
-    }
-
-
-@pytest.fixture
-def sample_video_request_wisemen():
-    """Sample video request for Three Wise Men."""
-    return {
-        "character": "wisemen",
-        "name": "Carlos",
-        "age": 5,
-        "achievement": "learned to read",
-        "wish": "wants building blocks",
-        "tone": "cheerful"
     }
 
 

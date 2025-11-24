@@ -1,8 +1,5 @@
 """Tests for API endpoints."""
 
-import pytest
-from unittest.mock import AsyncMock, patch, MagicMock
-
 
 class TestHealthEndpoint:
     """Tests for health check endpoint."""
@@ -54,13 +51,6 @@ class TestGenerateVideoEndpoint:
         sample_video_request["name"] = "A" * 51
         response = client.post("/api/generate-video", json=sample_video_request)
         assert response.status_code == 422
-
-    def test_generate_video_wisemen(self, client, sample_video_request_wisemen):
-        """Test video generation with Wise Men character."""
-        response = client.post("/api/generate-video", json=sample_video_request_wisemen)
-        assert response.status_code == 200
-        data = response.json()
-        assert "job_id" in data
 
 
 class TestVideoStatusEndpoint:
