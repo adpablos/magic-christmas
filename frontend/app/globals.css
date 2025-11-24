@@ -3,24 +3,86 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 255, 250, 250;
-  --background-end-rgb: 255, 255, 255;
+  --christmas-red: #D42426;
+  --christmas-green: #165B33;
+  --christmas-gold: #F8B229;
+  --christmas-cream: #FDFBF7;
+  --christmas-sand: #F4F1EA;
+  --christmas-holly: #144629;
+  
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Inter', sans-serif;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
   min-height: 100vh;
+  background-color: var(--christmas-cream);
+  color: #1A1A1A;
+  font-family: var(--font-body);
+  overflow-x: hidden;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Subtle grain texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.4;
+}
+
+@layer components {
+  .font-display {
+    font-family: var(--font-display);
   }
+
+  .magic-card {
+    @apply relative overflow-hidden rounded-3xl bg-white border border-[#E6E1D6] shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-all duration-500 hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)];
+  }
+
+  .magic-button {
+    @apply relative inline-flex items-center justify-center rounded-full bg-[#D42426] px-8 py-4 text-base font-medium text-white shadow-[0_4px_14px_0_rgba(212,36,38,0.39)] transition-all duration-300 hover:bg-[#B91C1E] hover:shadow-[0_6px_20px_rgba(212,36,38,0.23)] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .magic-outline-button {
+    @apply inline-flex items-center justify-center rounded-full border border-[#E6E1D6] bg-transparent px-8 py-4 text-base font-medium text-[#1A1A1A] transition-all duration-300 hover:bg-[#F4F1EA] hover:border-[#D4D0C5];
+  }
+
+  .magic-input {
+    @apply w-full rounded-xl border border-[#E6E1D6] bg-[#FDFBF7] px-5 py-4 text-base text-[#1A1A1A] placeholder:text-[#9CA3AF] transition-all duration-200 focus:border-[#D42426] focus:ring-4 focus:ring-[#D42426]/10 outline-none;
+  }
+
+  .magic-label {
+    @apply block text-sm font-medium text-[#4B5563] mb-2;
+  }
+
+  .magic-section-title {
+    @apply font-display text-3xl md:text-4xl text-[#1A1A1A] mb-4;
+  }
+  
+  .magic-section-subtitle {
+    @apply text-lg text-[#4B5563] leading-relaxed;
+  }
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.animate-sparkle {
+  animation: sparkle 3s ease-in-out infinite;
 }
